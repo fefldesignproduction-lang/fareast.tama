@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🥚 My Tamagotchi — สร้างตัวละครจากตัวคุณ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Mitr:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg1:#ffe7f3; --bg2:#eaf1ff; --bg3:#f4e9ff;
+    --card:#fffdfb; --ink:#5f5168; --ink-soft:#a294ad;
+    --pink:#ffb6d5; --pink-deep:#ff7fb6;
+    --line:#f0e4f6;
+    --shadow:0 14px 40px rgba(186,150,200,.26);
+    --radius:30px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Anuphan',sans-serif; color:var(--ink); font-weight:500;
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 500px at 50% -8%, #fff 0%, transparent 60%),
+      linear-gradient(135deg,var(--bg1),var(--bg2) 50%,var(--bg3));
+    background-attachment:fixed;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:22px 16px 70px; overflow-x:hidden;
+  }
+  .deco{position:fixed; border-radius:50%; filter:blur(3px); opacity:.45; z-index:0; pointer-events:none; animation:float 9s ease-in-out infinite}
+  .deco.a{width:130px;height:130px;background:var(--pink);top:10%;left:5%}
+  .deco.b{width:90px;height:90px;background:#b9f0dd;top:72%;left:9%;animation-delay:1.5s}
+  .deco.c{width:150px;height:150px;background:#e3c8ff;top:16%;right:6%;animation-delay:.8s}
+  .deco.d{width:80px;height:80px;background:#fff0b8;top:80%;right:11%;animation-delay:2.2s}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+
+  .wrap{width:100%; max-width:430px; position:relative; z-index:2}
+
+  /* ---------- Header banner (egg device) ---------- */
+  .header{text-align:center; margin-bottom:14px}
+  .header svg{display:block; margin:0 auto; width:128px; height:auto; filter:drop-shadow(0 10px 18px rgba(186,150,200,.3))}
+  .wordmark{
+    font-family:'Mitr',sans-serif; font-weight:600; font-size:30px; letter-spacing:.5px;
+    margin:6px 0 0; line-height:1;
+    background:linear-gradient(90deg,#ff8fbe,#b48bff 55%,#7fb8ff);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .tagline{color:var(--ink-soft); font-size:13px; margin:3px 0 0; font-weight:500}
+
+  .card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:24px; border:3px solid #fff;
+  }
+
+  /* ---------- Form ---------- */
+  .sec-title{font-family:'Mitr',sans-serif; font-weight:500; font-size:15px; color:#c77fae; margin:2px 0 12px; display:flex; align-items:center; gap:7px}
+  .sec-title::after{content:""; flex:1; height:2px; background:var(--line); border-radius:2px}
+  .field{margin-bottom:13px}
+  .field label{display:block; font-weight:600; font-size:13.5px; margin-bottom:5px; color:#9a7fae}
+  .field label .emo{margin-right:5px}
+  input,select,textarea{
+    width:100%; font-family:'Anuphan',sans-serif; font-weight:500; font-size:15px; color:var(--ink);
+    border:2px solid var(--line); background:#fffafd; border-radius:15px;
+    padding:11px 14px; outline:none; transition:.18s;
+  }
+  input::placeholder,textarea::placeholder{color:#c9bcd4}
+  input:focus,select:focus,textarea:focus{border-color:var(--pink-deep); box-shadow:0 0 0 4px rgba(255,127,182,.16); background:#fff}
+  textarea{resize:vertical; min-height:52px}
+  .row{display:flex; gap:10px}
+  .row .field{flex:1; min-width:0}
+
+  .swatches{display:flex; gap:9px; flex-wrap:wrap; margin-top:4px}
+  .sw{width:34px; height:34px; border-radius:50%; cursor:pointer; border:3px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.12); transition:transform .15s}
+  .sw:hover{transform:scale(1.12)}
+  .sw.active{outline:3px solid #ff7fb6; outline-offset:2px; transform:scale(1.12)}
+
+  .btn{
+    font-family:'Mitr',sans-serif; font-weight:500; font-size:16px; cursor:pointer;
+    border:none; border-radius:16px; padding:13px 18px; width:100%; color:#fff;
+    background:linear-gradient(135deg,#ff9ec7,#ff7fb6);
+    box-shadow:0 8px 18px rgba(255,127,182,.38); transition:transform .12s, box-shadow .2s; margin-top:8px;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 12px 22px rgba(255,127,182,.48)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#fff0f7; color:#ff7fb6; box-shadow:none; border:2px solid #ffd5e8}
+  .hint{font-size:11px; color:#bcaecb; text-align:center; margin-top:8px}
+
+  /* ---------- Pet stage ---------- */
+  .stage{display:none}
+  .stage.show{display:block; animation:pop .4s ease}
+  @keyframes pop{from{opacity:0; transform:scale(.94)}to{opacity:1; transform:scale(1)}}
+
+  .pet-name{font-family:'Mitr',sans-serif; font-weight:600; text-align:center; font-size:23px; color:#ff7fb6; margin:0}
+  .pet-bio{text-align:center; color:var(--ink-soft); font-size:12.5px; margin:3px 0 16px; font-weight:500}
+
+  /* egg device */
+  .device{
+    width:262px; margin:0 auto; padding:26px 22px 20px; position:relative;
+    border-radius:50% 50% 47% 47% / 56% 56% 44% 44%;
+    background:linear-gradient(150deg,#fff6fb,#ffe3f1 55%,#ffd0e8);
+    box-shadow:0 16px 30px rgba(255,150,200,.35), inset 0 -8px 18px rgba(255,150,200,.25), inset 0 6px 14px #fff;
+    border:3px solid #fff;
+  }
+  .device::before{content:"💗"; position:absolute; top:9px; left:50%; transform:translateX(-50%); font-size:13px; opacity:.6}
+  .screen{
+    position:relative; overflow:hidden; border-radius:46% 46% 44% 44% / 52% 52% 48% 48%;
+    background:#dff2ff;
+    border:5px solid #fff; box-shadow:inset 0 3px 16px rgba(160,130,180,.22);
+    aspect-ratio:1/.98;
+  }
+  .scene{position:absolute; inset:0; width:100%; height:100%; display:block}
+  .scene .cl{animation:drift 22s linear infinite}
+  @keyframes drift{from{transform:translateX(-40px)}to{transform:translateX(240px)}}
+
+  .pet-area{position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center; padding-bottom:26px}
+  .pet{position:relative; cursor:pointer; transition:transform .15s; z-index:2}
+  .pet:active{transform:scale(.95)}
+  .pet svg{display:block; filter:drop-shadow(0 7px 9px rgba(150,120,170,.22))}
+  .pet.bounce{animation:bounce 1.8s ease-in-out infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .pet.sleeping{animation:breathe 3.2s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  .zzz{position:absolute; top:2px; right:6px; font-size:18px; color:#b3a6c4; opacity:0; font-family:'Mitr'}
+  .pet.sleeping .zzz{animation:zzz 2.4s ease-in-out infinite}
+  @keyframes zzz{0%{opacity:0; transform:translate(0,0) scale(.6)}30%{opacity:1}100%{opacity:0; transform:translate(14px,-26px) scale(1.1)}}
+  .emote{position:absolute; top:6px; left:50%; transform:translateX(-50%); font-size:26px; opacity:0; pointer-events:none; z-index:3}
+  .emote.go{animation:emote 1s ease forwards}
+  @keyframes emote{0%{opacity:0; transform:translate(-50%,0) scale(.5)}30%{opacity:1; transform:translate(-50%,-16px) scale(1.2)}100%{opacity:0; transform:translate(-50%,-40px) scale(1)}}
+
+  /* device control buttons */
+  .dbtns{display:flex; justify-content:center; gap:24px; margin-top:16px}
+  .dctrl{display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; -webkit-tap-highlight-color:transparent}
+  .dctrl .knob{
+    width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:21px;
+    background:linear-gradient(145deg,#ffffff,#ffe1ee); box-shadow:0 5px 0 #ffc2dd, 0 8px 12px rgba(255,140,190,.35);
+    transition:transform .1s, box-shadow .1s; border:2px solid #fff;
+  }
+  .dctrl:active .knob{transform:translateY(4px); box-shadow:0 1px 0 #ffc2dd, 0 3px 6px rgba(255,140,190,.35)}
+  .dctrl.feed .knob{background:linear-gradient(145deg,#fff,#ffe7c4); box-shadow:0 5px 0 #ffcf8f,0 8px 12px rgba(255,180,100,.32)}
+  .dctrl.play .knob{background:linear-gradient(145deg,#fff,#ffe1ee); box-shadow:0 5px 0 #ffc2dd,0 8px 12px rgba(255,140,190,.35)}
+  .dctrl.sleep .knob{background:linear-gradient(145deg,#fff,#d9ecff); box-shadow:0 5px 0 #a9d2ff,0 8px 12px rgba(120,170,255,.32)}
+  .dctrl .cap{font-size:11px; color:#9a7fae; font-weight:600}
+
+  .speech{
+    text-align:center; background:#fff; border:2px solid #ffe0ee; color:#876b99;
+    border-radius:16px; padding:9px 13px; font-size:13px; margin:16px 2px 2px; min-height:20px; position:relative;
+    box-shadow:0 5px 12px rgba(186,150,200,.12);
+  }
+  .speech::before{content:""; position:absolute; top:-9px; left:50%; transform:translateX(-50%); border:7px solid transparent; border-bottom-color:#ffe0ee}
+  .speech::after{content:""; position:absolute; top:-6px; left:50%; transform:translateX(-50%); border:6px solid transparent; border-bottom-color:#fff}
+
+  .stats{margin:16px 2px 4px; display:grid; gap:9px}
+  .stat{display:flex; align-items:center; gap:9px}
+  .stat .ico{width:24px; text-align:center; font-size:16px}
+  .stat .barwrap{flex:1; background:#f1e7f6; border-radius:20px; height:14px; overflow:hidden}
+  .stat .bar{height:100%; border-radius:20px; transition:width .5s ease; width:80%}
+  .bar.hunger{background:linear-gradient(90deg,#ffd28a,#ffb86b)}
+  .bar.happy{background:linear-gradient(90deg,#ffadd4,#ff8fbe)}
+  .bar.energy{background:linear-gradient(90deg,#a9e9ff,#7fd1ff)}
+  .stat .pct{width:38px; text-align:right; font-size:12px; color:var(--ink-soft); font-weight:600}
+
+  .traits{display:flex; flex-wrap:wrap; gap:7px; margin:16px 2px 2px; justify-content:center}
+  .chip{background:#fff0f7; color:#c77fae; border:2px solid #ffdcec; border-radius:20px; padding:5px 12px; font-size:12px; font-weight:600}
+  .chip.strong{background:#eafaf2; color:#5cae8a; border-color:#cdeede}
+  .chip.weak{background:#eef4ff; color:#7f9fd6; border-color:#d8e6ff}
+  .chip.food{background:#fff5e8; color:#d39a52; border-color:#ffe6c6}
+
+  .level{text-align:center; font-size:13px; color:var(--ink-soft); margin-top:14px; font-weight:500}
+  .level b{color:#ff7fb6}
+  .heartline{text-align:center; margin-top:4px; font-size:15px; letter-spacing:2px}
+
+  .footbtns{display:flex; gap:9px; margin-top:8px}
+  .footbtns .btn{margin-top:0; font-size:13.5px; padding:10px 8px}
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:#fff; color:#876b99; padding:11px 18px; border-radius:18px; font-size:14px; font-weight:600;
+    box-shadow:var(--shadow); opacity:0; transition:.3s; z-index:50; border:2px solid #ffe0ee; pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+  <div class="deco a"></div><div class="deco b"></div><div class="deco c"></div><div class="deco d"></div>
+
+  <div class="wrap">
+    <!-- header egg device banner -->
+    <div class="header">
+      <svg viewBox="0 0 200 168" aria-hidden="true">
+        <!-- sparkles -->
+        <g fill="#ffd96b">
+          <path d="M28 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+          <path d="M172 22 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/>
+        </g>
+        <circle cx="178" cy="92" r="3" fill="#ff9ec7"/>
+        <circle cx="22" cy="86" r="3" fill="#b48bff"/>
+        <!-- egg device body -->
+        <ellipse cx="100" cy="92" rx="60" ry="70" fill="#ffd0e8"/>
+        <ellipse cx="100" cy="88" rx="60" ry="70" fill="#ffe3f1"/>
+        <ellipse cx="86" cy="62" rx="22" ry="26" fill="#fff" opacity=".55"/>
+        <!-- antenna heart -->
+        <path d="M100 26 c-6 -10 -20 -4 -14 6 c3 5 14 12 14 12 c0 0 11 -7 14 -12 c6 -10 -8 -16 -14 -6z" fill="#ff9ec7"/>
+        <!-- screen -->
+        <ellipse cx="100" cy="92" rx="38" ry="40" fill="#fff"/>
+        <ellipse cx="100" cy="92" rx="33" ry="35" fill="#eaf4ff"/>
+        <!-- mini character on screen -->
+        <g>
+          <ellipse cx="86" cy="74" rx="6" ry="13" fill="#fbd35a" transform="rotate(-12 86 74)"/>
+          <ellipse cx="110" cy="74" rx="6" ry="13" fill="#fbd35a" transform="rotate(12 110 74)"/>
+          <ellipse cx="100" cy="98" rx="24" ry="22" fill="#ffe07a"/>
+          <ellipse cx="89" cy="106" rx="5" ry="3.4" fill="#ff9ec7" opacity=".6"/>
+          <ellipse cx="111" cy="106" rx="5" ry="3.4" fill="#ff9ec7" opacity=".6"/>
+          <circle cx="92" cy="96" r="3.4" fill="#4a3b52"/>
+          <circle cx="108" cy="96" r="3.4" fill="#4a3b52"/>
+          <circle cx="93" cy="95" r="1.1" fill="#fff"/>
+          <circle cx="109" cy="95" r="1.1" fill="#fff"/>
+          <path d="M94 104 q6 6 12 0" stroke="#4a3b52" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- device buttons -->
+        <circle cx="68" cy="150" r="7" fill="#ff9ec7"/>
+        <circle cx="100" cy="156" r="7" fill="#b9e6ff"/>
+        <circle cx="132" cy="150" r="7" fill="#c8f0d8"/>
+      </svg>
+      <h1 class="wordmark">Tamagotchi</h1>
+      <p class="tagline">เพื่อนตัวน้อยที่สร้างจากตัวตนของคุณ 💖</p>
+    </div>
+
+    <!-- ============ FORM ============ -->
+    <div class="card" id="formCard">
+      <div class="sec-title">👤 เกี่ยวกับคุณ</div>
+      <div class="row">
+        <div class="field"><label><span class="emo">🌸</span>ชื่อ</label><input id="f_first" placeholder="เช่น มะลิ" /></div>
+        <div class="field"><label><span class="emo">🌼</span>นามสกุล</label><input id="f_last" placeholder="เช่น ใจดี" /></div>
+      </div>
+      <div class="row">
+        <div class="field"><label><span class="emo">⚧️</span>เพศ</label>
+          <select id="f_gender"><option value="">— เลือก —</option><option>หญิง</option><option>ชาย</option><option>ไม่ระบุ</option></select>
+        </div>
+        <div class="field"><label><span class="emo">🎂</span>อายุ</label><input id="f_age" type="number" min="1" max="120" placeholder="เช่น 20" /></div>
+      </div>
+      <div class="field"><label><span class="emo">🎨</span>สีที่ชอบ</label><div class="swatches" id="swatches"></div></div>
+
+      <div class="sec-title" style="margin-top:18px">💫 ตัวตน &amp; นิสัย</div>
+      <div class="field"><label><span class="emo">💫</span>นิสัย</label><input id="f_personality" placeholder="เช่น ร่าเริง ขี้เล่น ใจดี" /></div>
+      <div class="row">
+        <div class="field"><label><span class="emo">💪</span>จุดแข็ง</label><input id="f_strength" placeholder="เช่น ขยัน อดทน" /></div>
+        <div class="field"><label><span class="emo">🍃</span>จุดอ่อน</label><input id="f_weakness" placeholder="เช่น ขี้ลืม ขี้เกียจ" /></div>
+      </div>
+      <div class="field"><label><span class="emo">📍</span>สถานที่ที่ชอบ</label><input id="f_place" placeholder="เช่น ทะเล ร้านกาแฟ" /></div>
+
+      <div class="sec-title" style="margin-top:18px">🍽️ ของโปรด</div>
+      <div class="row">
+        <div class="field"><label><span class="emo">🍜</span>ของคาวที่ชอบ</label><input id="f_savory" placeholder="เช่น ผัดกะเพรา" /></div>
+        <div class="field"><label><span class="emo">🍰</span>ของหวานที่ชอบ</label><input id="f_dessert" placeholder="เช่น บิงซู" /></div>
+      </div>
+      <div class="field"><label><span class="emo">✨</span>อื่นๆ (งานอดิเรก / สิ่งที่ชอบ)</label><textarea id="f_other" placeholder="เช่น วาดรูป ฟังเพลง เลี้ยงแมว"></textarea></div>
+
+      <button class="btn" id="createBtn">🥚 ฟักไข่ สร้างตัวละครของฉัน!</button>
+      <p class="hint">ข้อมูลทั้งหมดเก็บไว้ในเครื่องคุณเท่านั้น 🔒</p>
+    </div>
+
+    <!-- ============ PET ============ -->
+    <div class="stage" id="petStage">
+      <div class="card">
+        <h2 class="pet-name" id="petName">—</h2>
+        <p class="pet-bio" id="petBio">—</p>
+
+        <div class="device">
+          <div class="screen">
+            <svg class="scene" viewBox="0 0 200 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff2ff"/><stop offset="1" stop-color="#eafaf0"/></linearGradient>
+                <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2ea9e"/><stop offset="1" stop-color="#a4dc7e"/></linearGradient>
+              </defs>
+              <rect width="200" height="180" fill="url(#sky)"/>
+              <circle cx="170" cy="30" r="15" fill="#fff2b0" opacity=".75"/>
+              <g class="cl" fill="#fff" opacity=".9"><ellipse cx="36" cy="30" rx="18" ry="8"/><ellipse cx="50" cy="26" rx="12" ry="7"/></g>
+              <ellipse cx="46" cy="116" rx="78" ry="38" fill="#cfeeac"/>
+              <ellipse cx="158" cy="118" rx="78" ry="36" fill="#cfeeac"/>
+              <rect y="110" width="200" height="70" fill="url(#grass)"/>
+              <path d="M0,110 Q50,101 100,110 T200,110 L200,124 L0,124 Z" fill="#c2ea9e"/>
+              <g transform="translate(28,94)"><rect x="-4" y="4" width="8" height="22" rx="3" fill="#cba06a"/><circle cx="0" cy="-4" r="15" fill="#a6dd82"/><circle cx="-11" cy="4" r="11" fill="#9fd97e"/><circle cx="11" cy="4" r="11" fill="#9fd97e"/><circle cx="0" cy="6" r="13" fill="#b3e592"/></g>
+              <g transform="translate(174,98)"><rect x="-3.5" y="4" width="7" height="20" rx="3" fill="#cba06a"/><circle cx="0" cy="-3" r="13" fill="#a6dd82"/><circle cx="-10" cy="4" r="10" fill="#9fd97e"/><circle cx="10" cy="4" r="10" fill="#9fd97e"/></g>
+              <g><circle cx="66" cy="150" r="3" fill="#fff"/><circle cx="66" cy="150" r="1.2" fill="#ffd36b"/>
+                 <circle cx="120" cy="158" r="3" fill="#ffc7e2"/><circle cx="120" cy="158" r="1.2" fill="#fff"/>
+                 <circle cx="150" cy="146" r="2.6" fill="#fff"/><circle cx="150" cy="146" r="1" fill="#ffd36b"/>
+                 <circle cx="90" cy="164" r="2.6" fill="#fff"/></g>
+              <g fill="#ffe08a"><path d="M150,60 l1.6,4 4,1.6 -4,1.6 -1.6,4 -1.6,-4 -4,-1.6 4,-1.6z"/><path d="M40,70 l1.3,3.2 3.2,1.3 -3.2,1.3 -1.3,3.2 -1.3,-3.2 -3.2,-1.3 3.2,-1.3z"/></g>
+            </svg>
+            <div class="pet-area">
+              <div class="pet bounce" id="pet">
+                <div class="emote" id="emote">💖</div>
+                <div class="zzz">z</div>
+              </div>
+            </div>
+          </div>
+          <div class="dbtns">
+            <div class="dctrl feed" id="btnFeed"><div class="knob">🍙</div><div class="cap">ให้อาหาร</div></div>
+            <div class="dctrl play" id="btnPlay"><div class="knob">🎈</div><div class="cap">เล่น</div></div>
+            <div class="dctrl sleep" id="btnSleep"><div class="knob">😴</div><div class="cap">นอน</div></div>
+          </div>
+        </div>
+
+        <div class="speech" id="speech">สวัสดีจ้า! 🌸</div>
+
+        <div class="stats">
+          <div class="stat"><div class="ico">🍙</div><div class="barwrap"><div class="bar hunger" id="barHunger"></div></div><div class="pct" id="pctHunger">80%</div></div>
+          <div class="stat"><div class="ico">💖</div><div class="barwrap"><div class="bar happy" id="barHappy"></div></div><div class="pct" id="pctHappy">80%</div></div>
+          <div class="stat"><div class="ico">⚡</div><div class="barwrap"><div class="bar energy" id="barEnergy"></div></div><div class="pct" id="pctEnergy">80%</div></div>
+        </div>
+
+        <div class="traits" id="traits"></div>
+
+        <div class="level">เลเวล <b id="lvl">1</b> · ความผูกพัน <span id="bondPct">0%</span></div>
+        <div class="heartline" id="hearts">🤍🤍🤍🤍🤍</div>
+
+        <button class="btn ghost" id="btnReroll" style="margin-top:14px">🎲 สุ่มรูปลักษณ์ใหม่</button>
+        <div class="footbtns">
+          <button class="btn ghost" id="btnEdit">✏️ แก้ไขข้อมูล</button>
+          <button class="btn ghost" id="btnReset">🔄 สร้างใหม่</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const KEY = "myTamagotchi_v2";
+
+  const COLORS = [
+    {name:"ชมพู", hex:"#ff9ec7"}, {name:"พีช", hex:"#ffb38a"},
+    {name:"เหลือง", hex:"#ffe07a"}, {name:"เขียวมิ้นต์", hex:"#9be7c4"},
+    {name:"ฟ้า", hex:"#8fccff"}, {name:"ม่วงลาเวนเดอร์", hex:"#c4a3ff"},
+    {name:"ครีม", hex:"#f3d6b6"}, {name:"แดงพาสเทล", hex:"#ff8f9c"},
+  ];
+
+  /* swatches */
+  let chosenColor = COLORS[0];
+  const swWrap = $("#swatches");
+  COLORS.forEach((c,i)=>{
+    const d=document.createElement("div");
+    d.className="sw"+(i===0?" active":""); d.style.background=c.hex; d.title=c.name;
+    d.onclick=()=>{ document.querySelectorAll(".sw").forEach(x=>x.classList.remove("active")); d.classList.add("active"); chosenColor=c; };
+    swWrap.appendChild(d);
+  });
+
+  /* helpers */
+  function shade(hex, amt){
+    const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+    const f=v=>Math.max(0,Math.min(255,Math.round(v+amt*255)));
+    r=f(r);g=f(g);b=f(b); return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+  }
+  function hash(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+  function rng(seed){ let s=seed>>>0||1; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }; }
+  function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),1900); }
+  const clamp=v=>Math.max(0,Math.min(100,v));
+
+  /* ---------- procedural creature (Chiikawa / Tamagotchi-Pix style) ---------- */
+  function creatureSVG(profile, variant){
+    const main = profile.color || "#ff9ec7";
+    const OL = "#5b4a54";                 // thick dark outline
+    const ST = `stroke="${OL}" stroke-width="3.4" stroke-linejoin="round"`;
+    const TH = `stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"`;
+    const accentPool = ["#ff9ec7","#ffd36b","#9be7c4","#8fccff","#c4a3ff","#ff8f9c","#ffb38a"];
+    const seedStr=[profile.first,profile.last,profile.personality,profile.strength,profile.weakness,profile.place,profile.other,profile.savory,profile.dessert].join("|");
+    const rand=rng((hash(seedStr)+(variant||0)*2654435761)>>>0);
+    const pick=a=>a[Math.floor(rand()*a.length)];
+    const accent=pick(accentPool.filter(c=>c!==main));
+
+    const bodyStyle = pick(["tint","tint","tint","white","white"]);
+    const bodyC = bodyStyle==="white" ? "#fff7f1" : shade(main,0.24);
+    const earC  = main;                   // ears/hat in full favorite color
+    const innerEar = "#ffc7da";
+    const head = pick(["bunny","bunny","cat","cat","bear","beanie","strawberry","pineapple","flower","bow","crown","sprout","horn","halo","none"]);
+
+    let s = `<svg width="176" height="176" viewBox="0 0 200 200" id="petSvg">`;
+
+    // ---- feet (peeking behind body) ----
+    s+=`<ellipse cx="84" cy="166" rx="12" ry="8" fill="${bodyC}" ${ST}/><ellipse cx="116" cy="166" rx="12" ry="8" fill="${bodyC}" ${ST}/>`;
+
+    // ---- plump bean body ----
+    s+=`<path d="M100,50 C68,50 54,76 54,106 C54,142 74,166 100,166 C126,166 146,142 146,106 C146,76 132,50 100,50 Z" fill="${bodyC}" ${ST}/>`;
+    s+=`<ellipse cx="80" cy="86" rx="18" ry="13" fill="#fff" opacity=".28"/>`;       // soft highlight
+
+    // ---- tiny front paws (held up, super cute) ----
+    s+=`<ellipse cx="72" cy="140" rx="8.5" ry="10.5" fill="${bodyC}" ${ST}/><ellipse cx="128" cy="140" rx="8.5" ry="10.5" fill="${bodyC}" ${ST}/>`;
+
+    // ---- face: small dot eyes, big rosy blush, tiny mouth ----
+    s+=`<ellipse class="cheek" cx="70" cy="113" rx="11" ry="7" fill="#ff9ec7" opacity=".55"/>
+        <ellipse class="cheek" cx="130" cy="113" rx="11" ry="7" fill="#ff9ec7" opacity=".55"/>
+        <g class="eyes">
+          <ellipse class="eye" cx="86" cy="100" rx="4.6" ry="6" fill="${OL}"/>
+          <ellipse class="eye" cx="114" cy="100" rx="4.6" ry="6" fill="${OL}"/>
+          <circle cx="87.5" cy="97.8" r="1.7" fill="#fff"/><circle cx="115.5" cy="97.8" r="1.7" fill="#fff"/>
+        </g>
+        <path class="mouth" d="M95,110 Q100,115 105,110" stroke="${OL}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+
+    // ---- head piece (drawn on top of head) ----
+    if(head==="bunny"){
+      s+=`<ellipse cx="82" cy="34" rx="11" ry="26" fill="${earC}" ${ST} transform="rotate(-8 82 34)"/>
+          <ellipse cx="118" cy="34" rx="11" ry="26" fill="${earC}" ${ST} transform="rotate(8 118 34)"/>
+          <ellipse cx="82" cy="37" rx="5" ry="15" fill="${innerEar}" transform="rotate(-8 82 37)"/>
+          <ellipse cx="118" cy="37" rx="5" ry="15" fill="${innerEar}" transform="rotate(8 118 37)"/>`;
+    } else if(head==="cat"){
+      s+=`<path d="M72,58 L66,28 L100,52 Z" fill="${earC}" ${ST}/><path d="M128,58 L134,28 L100,52 Z" fill="${earC}" ${ST}/>
+          <path d="M77,54 L73,40 L93,52 Z" fill="${innerEar}"/><path d="M123,54 L127,40 L107,52 Z" fill="${innerEar}"/>`;
+    } else if(head==="bear"){
+      s+=`<circle cx="70" cy="46" r="15" fill="${earC}" ${ST}/><circle cx="130" cy="46" r="15" fill="${earC}" ${ST}/>
+          <circle cx="70" cy="46" r="7" fill="${innerEar}"/><circle cx="130" cy="46" r="7" fill="${innerEar}"/>`;
+    } else if(head==="beanie"){
+      s+=`<path d="M58,56 Q60,24 100,24 Q140,24 142,56 Z" fill="${earC}" ${ST}/>
+          <path d="M54,57 Q100,47 146,57 Q100,67 54,57 Z" fill="#fff" ${ST}/>
+          <circle cx="100" cy="22" r="7" fill="#fff" ${ST}/>`;
+    } else if(head==="strawberry"){
+      s+=`<path d="M60,54 Q62,26 100,26 Q138,26 140,54 Q100,66 60,54 Z" fill="#ff7d8c" ${ST}/>
+          <g fill="#ffe08a"><ellipse cx="84" cy="44" rx="1.6" ry="2.4"/><ellipse cx="100" cy="50" rx="1.6" ry="2.4"/><ellipse cx="116" cy="44" rx="1.6" ry="2.4"/><ellipse cx="92" cy="37" rx="1.6" ry="2.4"/><ellipse cx="108" cy="37" rx="1.6" ry="2.4"/></g>
+          <path d="M88,30 Q100,22 112,30 Q100,38 88,30 Z" fill="#7fc77a" ${TH}/>
+          <rect x="98" y="14" width="4" height="9" rx="2" fill="#7a9a52"/>`;
+    } else if(head==="pineapple"){
+      s+=`<path d="M100,52 C92,40 84,30 80,18 C92,24 98,38 100,52 Z" fill="#8fd07a" ${TH}/>
+          <path d="M100,52 C108,40 116,30 120,18 C108,24 102,38 100,52 Z" fill="#7cc06a" ${TH}/>
+          <path d="M100,50 C100,36 100,24 100,12 C105,24 105,38 100,50 Z" fill="#8fd07a" ${TH}/>`;
+    } else if(head==="flower"){
+      s+=`<g transform="translate(100,40)">`;
+      [0,72,144,216,288].forEach(a=> s+=`<ellipse cx="0" cy="-10" rx="6" ry="8.5" fill="${accent}" ${TH} transform="rotate(${a})"/>`);
+      s+=`<circle r="5" fill="#fff3a8" ${TH}/></g>`;
+    } else if(head==="bow"){
+      s+=`<g transform="translate(100,42)"><path d="M0,0 L-19,-11 L-19,11 Z" fill="${accent}" ${ST}/><path d="M0,0 L19,-11 L19,11 Z" fill="${accent}" ${ST}/><circle r="6" fill="${shade(accent,-0.12)}" ${ST}/></g>`;
+    } else if(head==="crown"){
+      s+=`<path d="M74,52 L80,30 L90,44 L100,26 L110,44 L120,30 L126,52 Z" fill="#ffd96b" ${ST}/>
+          <circle cx="100" cy="30" r="3" fill="#ff8fbe"/><circle cx="80" cy="32" r="2.4" fill="#8fccff"/><circle cx="120" cy="32" r="2.4" fill="#9be7c4"/>`;
+    } else if(head==="sprout"){
+      s+=`<path d="M100,52 C100,40 100,32 100,24" stroke="#7ec98f" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M100,36 q-18,-4 -24,-20 q20,-3 24,15 z" fill="#9be0a6" ${TH}/>
+          <path d="M100,42 q18,-3 24,-17 q-20,-4 -24,13 z" fill="#86d495" ${TH}/>`;
+    } else if(head==="horn"){
+      s+=`<path d="M93,52 L100,16 L107,52 Z" fill="#ffe6a3" ${ST}/>
+          <path d="M95,44 L105,44 M96,36 L104,36 M97,28 L103,28" stroke="${OL}" stroke-width="1.6" stroke-linecap="round"/>`;
+    } else if(head==="halo"){
+      s+=`<ellipse cx="100" cy="30" rx="22" ry="7" fill="none" stroke="#ffe08a" stroke-width="5"/>`;
+    } else { // none — tiny hair curl (ahoge)
+      s+=`<path d="M100,50 q1,-15 -8,-19 q12,-1 12,12" fill="none" stroke="${earC}" stroke-width="4.5" stroke-linecap="round"/>`;
+    }
+
+    s+=`</svg>`;
+    return s;
+  }
+
+  /* ---------- state ---------- */
+  let S=null;
+  function defaultState(profile){ return {profile, hunger:80,happy:80,energy:80, bond:0,level:1,xp:0, variant:0, lastTick:Date.now(), asleep:false, created:Date.now()}; }
+  function save(){ if(S) localStorage.setItem(KEY, JSON.stringify(S)); }
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+
+  function applyDecay(){
+    if(!S) return; const now=Date.now(); const mins=(now-S.lastTick)/60000;
+    if(mins<=0){ S.lastTick=now; return; }
+    S.hunger=clamp(S.hunger-mins*0.6); S.happy=clamp(S.happy-mins*0.45);
+    if(S.asleep){ S.energy=clamp(S.energy+mins*1.2); } else { S.energy=clamp(S.energy-mins*0.4); }
+    if(S.energy>=100&&S.asleep) S.asleep=false;
+    S.lastTick=now;
+  }
+  function mood(){
+    if(S.asleep) return "sleep";
+    const avg=(S.hunger+S.happy+S.energy)/3;
+    if(S.hunger<25) return "hungry"; if(S.energy<22) return "tired"; if(S.happy<28) return "sad";
+    if(avg>78) return "happy"; return "ok";
+  }
+
+  function speak(kind){
+    const p=S.profile; const place=p.place||"ที่โปรด"; const other=p.other||"เล่นสนุกๆ";
+    const savory=p.savory||"ของอร่อยๆ"; const dessert=p.dessert||"ของหวาน";
+    const L={
+      hungry:["ท้องร้องแล้วน้า~ อยากกิน"+savory+"จัง 🍜","หิวมากกก ขอ"+savory+"หน่อยน้า 🥺"],
+      tired:["ง่วงงงง...อยากนอนแล้ว 😴","หมดแรงแล้วน้า กดนอนหน่อย ⚡"],
+      sad:["เหงาจัง มาเล่นกันน้า 🎈","อยากไป"+place+"จังเลย 🥹"],
+      happy:["มีความสุขที่สุดเลย! 💖","วันนี้สดใสมากเลยน้า ✨","อยากไป"+place+"กับเธอจัง! 🌸","นึกถึง"+dessert+"แล้วยิ้มเลย 🍰"],
+      ok:["เป็นไงบ้างวันนี้? 😊","อยู่ด้วยกันอบอุ่นจัง 💕","นึกถึง"+other+"อยู่เลย~","วันนี้อยากกิน"+dessert+"จัง 🍰"],
+      feed:["อร่อยมากเลย ขอบคุณน้า! 😋","อิ่ม"+savory+"แล้ว ฟินสุดๆ 🍲","ขอ"+dessert+"ปิดท้ายได้ไหมน้า 🍰"],
+      play:["สนุกจังเลยยย! 🎉","เล่นกันอีกน้า~ 🎈"],
+      sleep:["ฝันดีน้า... 💤","Zzz... อุ่นจัง 😴"],
+      wake:["ตื่นแล้ว! สดชื่นสุดๆ 🌞","นอนหลับสบายเลย ✨"]
+    };
+    const arr=L[kind]||L.ok; return arr[Math.floor(Math.random()*arr.length)];
+  }
+
+  function setBar(id,pctId,v){ $(id).style.width=v+"%"; $(pctId).textContent=Math.round(v)+"%"; }
+  function render(){
+    const p=S.profile;
+    $("#petName").textContent=(p.first||"เพื่อนน้อย")+" "+(p.last||"");
+    const bits=[]; if(p.gender)bits.push(p.gender); if(p.age)bits.push(p.age+" ปี"); if(p.personality)bits.push(p.personality);
+    $("#petBio").textContent=bits.join(" · ")||"เพื่อนตัวน้อยของคุณ";
+
+    const petEl=$("#pet"); const old=$("#petSvg"); if(old) old.remove();
+    petEl.insertAdjacentHTML("beforeend", creatureSVG(p, S.variant||0));
+
+    setBar("#barHunger","#pctHunger",S.hunger);
+    setBar("#barHappy","#pctHappy",S.happy);
+    setBar("#barEnergy","#pctEnergy",S.energy);
+
+    $("#lvl").textContent=S.level; $("#bondPct").textContent=Math.round(S.bond)+"%";
+    const h=Math.round(S.bond/20); $("#hearts").textContent="❤️".repeat(h)+"🤍".repeat(5-h);
+
+    const t=$("#traits"); t.innerHTML="";
+    if(p.strength) addChip(t,"💪 "+p.strength,"strong");
+    if(p.weakness) addChip(t,"🍃 "+p.weakness,"weak");
+    if(p.place) addChip(t,"📍 "+p.place,"");
+    if(p.savory) addChip(t,"🍜 "+p.savory,"food");
+    if(p.dessert) addChip(t,"🍰 "+p.dessert,"food");
+    if(p.other) addChip(t,"✨ "+p.other.slice(0,18),"");
+
+    const m=mood();
+    petEl.classList.toggle("sleeping",m==="sleep");
+    petEl.classList.toggle("bounce",m!=="sleep");
+    applyFace(m);
+    if(!petEl._userSpoke) $("#speech").textContent=speak(m);
+    petEl._userSpoke=false;
+  }
+  function addChip(parent,txt,cls){ const c=document.createElement("span"); c.className="chip "+cls; c.textContent=txt; parent.appendChild(c); }
+  function applyFace(m){
+    const svg=$("#petSvg"); if(!svg) return;
+    const mouth=svg.querySelector(".mouth"); const eyes=svg.querySelectorAll(".eye");
+    if(m==="sleep"){ eyes.forEach(e=>e.setAttribute("ry","1")); mouth.setAttribute("d","M96,111 Q100,113 104,111"); }
+    else if(m==="happy"){ eyes.forEach(e=>e.setAttribute("ry","6")); mouth.setAttribute("d","M92,108 Q100,119 108,108"); }
+    else if(m==="sad"||m==="hungry"||m==="tired"){ eyes.forEach(e=>e.setAttribute("ry","6")); mouth.setAttribute("d","M95,114 Q100,108 105,114"); }
+    else { eyes.forEach(e=>e.setAttribute("ry","6")); mouth.setAttribute("d","M95,110 Q100,115 105,110"); }
+  }
+  function emote(sym){ const e=$("#emote"); e.textContent=sym; e.classList.remove("go"); void e.offsetWidth; e.classList.add("go"); }
+  function addBond(n){ S.bond=clamp(S.bond+n); S.xp+=n; while(S.xp>=S.level*30){ S.xp-=S.level*30; S.level++; toast("🎉 เลเวลอัป! Lv."+S.level); } }
+  function userSpeak(txt){ $("#speech").textContent=txt; $("#pet")._userSpoke=true; }
+
+  function feed(){ applyDecay(); if(S.asleep){ toast("กำลังหลับอยู่น้า 😴"); return; }
+    S.hunger=clamp(S.hunger+22); S.happy=clamp(S.happy+4); addBond(3); emote("🍙"); userSpeak(speak("feed")); render(); save(); }
+  function play(){ applyDecay(); if(S.asleep){ toast("กำลังหลับอยู่น้า 😴"); return; }
+    if(S.energy<12){ toast("เหนื่อยเกินไป ให้นอนก่อนน้า ⚡"); userSpeak(speak("tired")); render(); return; }
+    S.happy=clamp(S.happy+20); S.energy=clamp(S.energy-12); S.hunger=clamp(S.hunger-6); addBond(4); emote("🎈"); userSpeak(speak("play")); render(); save(); }
+  function sleepToggle(){ applyDecay(); S.asleep=!S.asleep;
+    if(S.asleep){ emote("💤"); userSpeak(speak("sleep")); toast("กำลังนอน... พลังงานจะค่อยๆ เต็ม ⚡"); } else { emote("🌞"); userSpeak(speak("wake")); }
+    render(); save(); }
+  function petTap(){ applyDecay(); if(S.asleep){ userSpeak("Zzz... 💤"); return; }
+    S.happy=clamp(S.happy+3); addBond(1); emote(["💖","✨","😊","🌸"][Math.floor(Math.random()*4)]); userSpeak(speak(mood())); render(); save(); }
+
+  function showPet(){ $("#formCard").style.display="none"; $("#petStage").classList.add("show"); }
+  function showForm(prefill){
+    $("#petStage").classList.remove("show"); $("#formCard").style.display="block";
+    if(prefill){
+      $("#f_first").value=prefill.first||""; $("#f_last").value=prefill.last||"";
+      $("#f_gender").value=prefill.gender||""; $("#f_age").value=prefill.age||"";
+      $("#f_personality").value=prefill.personality||""; $("#f_strength").value=prefill.strength||"";
+      $("#f_weakness").value=prefill.weakness||""; $("#f_place").value=prefill.place||"";
+      $("#f_savory").value=prefill.savory||""; $("#f_dessert").value=prefill.dessert||"";
+      $("#f_other").value=prefill.other||"";
+      const idx=COLORS.findIndex(c=>c.hex===prefill.color);
+      if(idx>=0){ document.querySelectorAll(".sw").forEach(x=>x.classList.remove("active")); swWrap.children[idx].classList.add("active"); chosenColor=COLORS[idx]; }
+    }
+  }
+
+  function create(){
+    const first=$("#f_first").value.trim();
+    if(!first){ toast("ใส่ชื่อก่อนน้า 🌸"); $("#f_first").focus(); return; }
+    const profile={ first, last:$("#f_last").value.trim(), gender:$("#f_gender").value, age:$("#f_age").value.trim(),
+      color:chosenColor.hex, colorName:chosenColor.name, personality:$("#f_personality").value.trim(),
+      strength:$("#f_strength").value.trim(), weakness:$("#f_weakness").value.trim(), place:$("#f_place").value.trim(),
+      savory:$("#f_savory").value.trim(), dessert:$("#f_dessert").value.trim(), other:$("#f_other").value.trim() };
+    const existing=load();
+    if(existing&&existing.profile){ S=existing; S.profile=profile; if(S.variant==null)S.variant=0; }
+    else { S=defaultState(profile); }
+    save(); showPet(); render();
+    toast("ยินดีต้อนรับ "+first+"! 🎉"); userSpeak("ดีใจที่ได้เจอเธอน้า! 💖");
+  }
+
+  $("#createBtn").onclick=create;
+  $("#btnFeed").onclick=feed; $("#btnPlay").onclick=play; $("#btnSleep").onclick=sleepToggle;
+  $("#pet").onclick=petTap;
+  $("#btnReroll").onclick=()=>{ S.variant=(S.variant||0)+1; render(); save(); emote("🎲"); toast("รูปลักษณ์ใหม่! 🎨"); };
+  $("#btnEdit").onclick=()=>showForm(S.profile);
+  $("#btnReset").onclick=()=>{ if(confirm("สร้างตัวละครใหม่? ข้อมูลเดิมจะถูกลบน้า 🥺")){
+      localStorage.removeItem(KEY); S=null; showForm(null);
+      document.querySelectorAll("#formCard input,#formCard textarea").forEach(i=>i.value=""); $("#f_gender").value="";
+      toast("เริ่มใหม่กันเลย! 🌱"); } };
+
+  setInterval(()=>{ if(!S||!$("#petStage").classList.contains("show")) return; applyDecay(); render(); save(); }, 8000);
+
+  const saved=load();
+  if(saved&&saved.profile){ S=saved; if(S.variant==null)S.variant=0; applyDecay(); showPet(); render(); }
+  else { showForm(null); }
+})();
+</script>
+</body>
+</html>
